@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dory-core",
+    "crates/dory-arena",
+    "crates/dory-kernels",
+    "crates/dory-loader",
+    "crates/dory-speculative",
+    "crates/dory-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+thiserror = "2"
+rayon = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+memmap2 = "0.9"
+safetensors = "0.5"
+tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+# dory-cli only
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+clap = { version = "4", features = ["derive"] }
+futures-util = "0.3"
+# Vulkan on Linux is compiled unconditionally in wgpu 22 (no "vulkan" feature flag)
+wgpu = { version = "22.1", default-features = false, features = ["wgsl"] }
+pollster = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

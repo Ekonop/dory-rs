@@ -1,0 +1,28 @@
+[package]
+name = "dory-core"
+description = "Dory2.0 config parser, Prelude/RecurrentCore/Coda model graph and forward pass"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dory-kernels = { path = "../dory-kernels" }
+dory-arena = { path = "../dory-arena" }
+thiserror.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dependencies.bytemuck]
+version = "1"
+optional = true
+
+[dev-dependencies]
+dory-loader = { path = "../dory-loader" }
+
+[features]
+# GPU decode acceleration: large bias-free single-token matmuls run on the
+# wgpu backend with device-cached weights; everything else stays on CPU.
+# The GPU program additionally records a full token forward into one command
+# encoder with device-resident buffers.
+gpu = ["dory-kernels/gpu", "dep:bytemuck"]

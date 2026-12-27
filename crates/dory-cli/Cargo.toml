@@ -1,0 +1,38 @@
+[package]
+name = "dory-cli"
+description = "CLI runner and OpenAI-compatible Axum HTTP/SSE server for dory-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dory"
+path = "src/main.rs"
+
+[[bin]]
+name = "dory-bench"
+path = "src/bin/bench.rs"
+
+[[bin]]
+name = "bwbench"
+path = "src/bin/bwbench.rs"
+required-features = ["gpu"]
+
+[dependencies]
+dory-core = { path = "../dory-core" }
+dory-loader = { path = "../dory-loader" }
+dory-arena = { path = "../dory-arena" }
+dory-speculative = { path = "../dory-speculative" }
+dory-kernels = { path = "../dory-kernels", optional = true }
+rayon = { workspace = true, optional = true }
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum.workspace = true
+tokio.workspace = true
+clap.workspace = true
+futures-util.workspace = true
+tokenizers.workspace = true
+
+[features]
+gpu = ["dory-core/gpu", "dep:dory-kernels", "dep:rayon"]

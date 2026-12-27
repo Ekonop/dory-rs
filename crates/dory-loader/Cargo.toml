@@ -1,0 +1,15 @@
+[package]
+name = "dory-loader"
+description = "Zero-copy memmap2 safetensors weight loader and Hugging Face tokenizer for dory-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dory-core = { path = "../dory-core" }
+thiserror.workspace = true
+serde_json.workspace = true
+memmap2.workspace = true
+safetensors.workspace = true
+tokenizers.workspace = true
+ureq.workspace = true

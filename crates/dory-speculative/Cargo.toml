@@ -1,0 +1,11 @@
+[package]
+name = "dory-speculative"
+description = "Self-speculative loop draft/verify engine with O(1) state rollback for dory-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dory-core = { path = "../dory-core" }
+dory-arena = { path = "../dory-arena" }
+thiserror.workspace = true

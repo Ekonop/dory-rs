@@ -1,0 +1,39 @@
+[package]
+name = "dory-kernels"
+description = "CPU SIMD / Candle / CUDA / WGSL kernels for Dory2 GDP, GQA, RoPE-free attention, ReLU2 MLP and RMSNorm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+rayon.workspace = true
+
+[dependencies.wgpu]
+workspace = true
+optional = true
+
+[dependencies.pollster]
+workspace = true
+optional = true
+
+[dependencies.bytemuck]
+version = "1"
+optional = true
+
+[features]
+default = ["cpu"]
+cpu = []
+# GPU backend: WGSL compute shaders via wgpu (Vulkan on Linux/AMD, see
+# crates/dory-kernels/src/gpu.rs). Enabling it adds the gpu_linear entry point;
+# the CPU kernels remain available and are used for parity tests.
+gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+# Backend feature flags. The CUDA / Metal / Vulkan backends are declared so
+# downstream crates can select them uniformly; when enabled without a
+# corresponding compiled backend they return
+# `dory_kernels::KernelError::BackendUnavailable` at runtime instead of
+# silently falling back to a different numerics path.
+cuda = []
+metal = []
+vulkan = []
+wgsl = []

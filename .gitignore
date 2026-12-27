@@ -1,0 +1,21 @@
+# Build artifacts
+/target
+**/*.rs.bk
+
+# Model weights and quantized checkpoints (download separately)
+*.safetensors
+*.gguf
+/models/
+# Small test fixtures that must remain in the repo
+!crates/dory-core/tests/parity/fixtures/weights.safetensors
+!crates/dory-cli/tests/tiny_model/model.safetensors
+
+# Local environments and caches
+.agy-at-home/
+.parity-venv/
+.venv/
+__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
