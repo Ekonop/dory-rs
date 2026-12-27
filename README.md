@@ -1,3 +1,5 @@
+![dory-rs banner](docs/assets/banner.png)
+
 # dory-rs
 
 Zero-overhead, memory-safe inference runtime for **NVIDIA Nemotron-Labs Dory2.0
