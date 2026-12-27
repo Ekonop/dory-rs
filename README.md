@@ -125,16 +125,9 @@ A tiny end-to-end test model lives in `crates/dory-cli/tests/tiny_model`.
   state is read back (lm_head and prefill stay on CPU). Loop-conditioning
   constants are precomputed on CPU at init. End-to-end parity vs the CPU
   runner is exact for k=1..4 (`cargo test -p dory-core --features gpu
-  --test gpu_program`). Real 4B decode benchmark (AMD 780M, identical output
-  text for both paths):
-
-  | loops | hybrid per-linear GPU | on-device program |
-  |-------|----------------------|-------------------|
-  | k=1 | 1.287 tok/s (777 ms) | **2.392 tok/s (418 ms)** |
-  | k=4 | 0.523 tok/s (1910 ms) | **1.066 tok/s (938 ms)** |
-
-  CPU-only baseline: 0.605 tok/s (k=1), 0.264 tok/s (k=4). Set
-  `DORY_PROGRAM_TIMING=1` for per-section GPU timestamp diagnostics.
+  --test gpu_program`). Benchmark with `dory-bench`; results depend on
+  hardware and system load. Set `DORY_PROGRAM_TIMING=1` for per-section GPU
+  timestamp diagnostics.
   Any external harness must warm up with one full token (including
   `logits_last`) before timing: first-use shader JIT/page-in costs ~0.6-1.4 s.
 
@@ -143,23 +136,14 @@ A tiny end-to-end test model lives in `crates/dory-cli/tests/tiny_model`.
   double-buffered variant was measured and rejected as a regression).
   `bwbench` (`cargo build --release -p dory-cli --features gpu --bin bwbench`)
   measures CPU/GPU copy bandwidth and the kernel's effective weight-read
-  bandwidth: this APU sustains ~36 GB/s (single-channel DDR5-5600 roof), the
-  isolated matmul kernel reaches ~25.6 GB/s, and the full BF16 program is
-  roofline-capped near ~4.4 tok/s at k=1 — 10-20 tok/s requires INT4 weights
-  (~2 GB/token) and/or dual-channel RAM.
+  bandwidth, useful for comparing kernel and program variants on your hardware.
 - **INT4 weight quantization** (`--int4`, optional `--group-size N`, default
   128): symmetric per-group INT4 (Q4_0-style, 4.25 bits/weight at gs=128) for
   the large linear projections and `lm_head`; small tensors and 1D params stay
   BF16/f32. Dequantization is fused into a dedicated WGSL kernel
   (`DECODE_MATMUL_INT4_WGSL`) with a barrier-free fast path for aligned
-  shapes; `lm_head` now runs on GPU (~6-7 ms/token). Real 4B decode:
-
-  | loops | BF16 | INT4 | speedup |
-  |-------|------|------|---------|
-  | k=1 | 2.486 tok/s (402 ms) | **10.191 tok/s (98 ms)** | **4.1×** |
-  | k=4 | 1.066 tok/s (938 ms) | **4.456 tok/s (224 ms)** | **4.2×** |
-
-  Peak RSS drops from ~10.7 to ~7.0 GiB. INT4 GPU program matches the CPU
+  shapes. Benchmark with `dory-bench --int4`. Peak RSS drops from ~10.7 to
+  ~7.0 GiB. INT4 GPU program matches the CPU
   INT4 runner exactly (cosine 1.0); INT4 vs BF16 tiny-fixture logits cosine
   ≈ 0.993 (expected quantization drift). Real-prompt A/B is mostly
   token-identical; long explanatory prompts at k=4 show mild quality drift

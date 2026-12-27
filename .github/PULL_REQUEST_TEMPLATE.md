@@ -16,7 +16,7 @@
 
 ## Performance (if applicable)
 
-<!-- same-load A/B tok/s, command, prompt, loops, tokens, generated-text comparison -->
+<!-- same-load A/B benchmark numbers, command, prompt, loops, tokens, generated-text comparison -->
 
 ## Checklist
 

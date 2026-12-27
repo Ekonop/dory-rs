@@ -83,18 +83,12 @@ env -u LD_LIBRARY_PATH DORY_PROGRAM_TIMING=1 ./target/release/dory-bench ...
 env -u LD_LIBRARY_PATH ./target/release/bwbench
 ```
 
-## Verified performance (this machine, load-dependent)
+## Benchmarking
 
-| Path | k=1 | k=4 |
-|---|---|---|
-| CPU only | 0.605 tok/s | 0.264 tok/s |
-| BF16 hybrid per-linear GPU | 1.287 tok/s | 0.523 tok/s |
-| BF16 on-device GpuProgram | 2.486 tok/s | 1.066 tok/s |
-| INT4 on-device GpuProgram | **10.191 tok/s (98 ms)** | **4.456 tok/s (224 ms)** |
-
-INT4 peak RSS ≈ 7.0 GiB vs ≈ 10.7 GiB BF16. Generated text matched BF16 on the
-standard benchmark prompt. Absolute numbers vary with desktop load; use
-same-load A/B comparisons.
+Use `dory-bench` and `bwbench` (commands above) to measure prefill/decode
+throughput and memory bandwidth on your hardware. Results depend on hardware
+and system load; no fixed throughput is claimed. INT4 peak RSS ≈ 7.0 GiB vs
+≈ 10.7 GiB BF16; generated text matched BF16 on the standard benchmark prompt.
 
 ## Parity and quality status
 
@@ -129,7 +123,7 @@ Check that session's status before editing `crates/dory-core/src/gpu_program.rs`
 - INT4 quantization runs at load time (~13 s); no on-disk quantized checkpoint.
 - GGUF loading is unsupported (typed error).
 - NPU (`/dev/accel/accel0`, amdxdna) has no Linux userspace runtime; NPU offload
-  is also bandwidth-bound and is not a path to higher tok/s here.
+  is also bandwidth-bound and is not a performance path here.
 - `dory serve` / speculative mode with `--int4` still needs verification.
 
 ## Environment

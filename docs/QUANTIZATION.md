@@ -33,15 +33,9 @@ filters, CPU-precomputed loop-conditioning constants, and GDP `a_proj`/`b_proj`
 
 ## Performance
 
-Verified on the real 4B model:
-
-| loops | BF16 | INT4 |
-|---|---|---|
-| k=1 | 2.486 tok/s | **10.191 tok/s (98 ms)** |
-| k=4 | 1.066 tok/s | **4.456 tok/s (224 ms)** |
-
-Peak RSS drops from ~10.7 GiB to ~7.0 GiB. Quantization at load takes ~13 s;
-there is no on-disk quantized checkpoint yet.
+Benchmark with `dory-bench --int4` on your hardware; results depend on hardware
+and system load. Peak RSS drops from ~10.7 GiB to ~7.0 GiB. Quantization at
+load takes ~13 s; there is no on-disk quantized checkpoint yet.
 
 ## Quality notes and follow-ups
 
