@@ -311,6 +311,85 @@ fn gpu_bandwidth(ctx: &GpuContext) {
     }
 }
 
+// ---------- 4. dispatch overhead ----------
+
+/// Time `n_dispatches` tiny fill dispatches recorded into ONE compute pass,
+/// cycling through `rigs` (set_pipeline + set_bind_group + dispatch each).
+/// Returns the best of 3 timed runs (warmup excluded), in seconds.
+fn time_dispatch_loop(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    rigs: &[&FillRig],
+    n_dispatches: u32,
+) -> f64 {
+    let run = |device: &wgpu::Device, queue: &wgpu::Queue| {
+        let mut enc = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("bw-dispatch-enc"),
+        });
+        {
+            let mut pass = enc.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("bw-dispatch-pass"),
+                timestamp_writes: None,
+            });
+            for i in 0..n_dispatches {
+                let rig = rigs[i as usize % rigs.len()];
+                pass.set_pipeline(&rig.pipeline);
+                pass.set_bind_group(0, &rig.bind_group, &[]);
+                pass.dispatch_workgroups(rig.workgroups, 1, 1);
+            }
+        }
+        queue.submit(std::iter::once(enc.finish()));
+        device.poll(wgpu::Maintain::Wait);
+    };
+    run(device, queue); // warmup
+    let mut best = f64::INFINITY;
+    for _ in 0..3 {
+        let t = Instant::now();
+        run(device, queue);
+        best = best.min(t.elapsed().as_secs_f64());
+    }
+    best
+}
+
+fn dispatch_overhead(ctx: &GpuContext) {
+    println!("\n=== dispatch overhead (tiny fill dispatches, one pass) ===");
+    let device = ctx.device();
+    let queue = ctx.queue();
+    let n = 256usize; // f32 elements -> 1 workgroup per dispatch
+    let mk_buf = |label: &str| {
+        device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some(label),
+            size: (n * 4) as u64,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        })
+    };
+    let buf_a = mk_buf("bw-disp-a");
+    let buf_b = mk_buf("bw-disp-b");
+    let rig_a = make_fill_rig(device, queue, &buf_a, n);
+    let rig_b = make_fill_rig(device, queue, &buf_b, n);
+    // second pipeline object bound to the SAME buffer as rig_a
+    let rig_a2 = make_fill_rig(device, queue, &buf_a, n);
+
+    let n_disp = 2000u32;
+    let us = |secs: f64| secs / n_disp as f64 * 1e6;
+    let t_indep = time_dispatch_loop(device, queue, &[&rig_a, &rig_b], n_disp);
+    println!(
+        "independent dispatches (2 bufs) : {:7.2} us/dispatch",
+        us(t_indep)
+    );
+    let t_dep = time_dispatch_loop(device, queue, &[&rig_a], n_disp);
+    println!(
+        "dependent, same pipeline (1 buf): {:7.2} us/dispatch",
+        us(t_dep)
+    );
+    let t_switch = time_dispatch_loop(device, queue, &[&rig_a, &rig_a2], n_disp);
+    println!(
+        "dependent + pipeline switch     : {:7.2} us/dispatch",
+        us(t_switch)
+    );
+}
+
 // ---------- 3. decode matmul weight-read bandwidth ----------
 
 fn matmul_bandwidth(ctx: &GpuContext) {
@@ -355,5 +434,6 @@ fn main() {
 
     let ctx = GpuContext::init().expect("gpu init");
     gpu_bandwidth(&ctx);
+    dispatch_overhead(&ctx);
     matmul_bandwidth(&ctx);
 }

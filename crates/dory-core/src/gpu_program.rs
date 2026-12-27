@@ -891,10 +891,8 @@ impl GpuProgram {
         // INT4 lm_head (~214 MB) is recorded in the program encoder and its
         // logits are read back per token; BF16 lm_head (805 MB) exceeds the
         // cap and keeps the CPU fallback in `logits_last`.
-        // TEMP A/B toggle: DORY_CPU_LM_HEAD=1 forces the CPU path.
-        let force_cpu_lm_head = std::env::var_os("DORY_CPU_LM_HEAD").is_some();
         let (lm_head_site, logits_dev, logits_readback) =
-            if !force_cpu_lm_head && model.lm_head.storage_bytes() <= GPU_MAX_WEIGHT_BYTES {
+            if model.lm_head.storage_bytes() <= GPU_MAX_WEIGHT_BYTES {
                 match program_weight(&model.lm_head) {
                     Some(Ok(lw)) => {
                         let dev = ctx

@@ -121,8 +121,9 @@ A tiny end-to-end test model lives in `crates/dory-cli/tests/tiny_model`.
 - **On-device GPU decode program** (`dory_core::gpu_program::GpuProgram`,
   `--gpu-program` flag on `dory-bench`): the whole token forward (prelude +
   k recurrent loops + coda) is recorded into a single wgpu compute pass with
-  activations, KV cache and GDP states in device buffers; only the hidden
-  state is read back (lm_head and prefill stay on CPU). Loop-conditioning
+  activations, KV cache and GDP states in device buffers; only result data is
+  read back (prefill stays on CPU; INT4 `lm_head` runs in-program, BF16 uses a
+  CPU fallback). Loop-conditioning
   constants are precomputed on CPU at init. End-to-end parity vs the CPU
   runner is exact for k=1..4 (`cargo test -p dory-core --features gpu
   --test gpu_program`). Benchmark with `dory-bench`; results depend on

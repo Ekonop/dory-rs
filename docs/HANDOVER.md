@@ -99,16 +99,16 @@ and system load; no fixed throughput is claimed. INT4 peak RSS ≈ 7.0 GiB vs
   can show mild drift/repetition. AWQ or mixed-precision sensitive layers are
   the quality follow-up.
 
-## Active work — avoid edit conflicts
+## Optimization status
 
-An attached optimization session was working on `gpu_program.rs` and related
-GPU code at handover time:
-
-1. Move `lm_head` into the GPU command encoder (INT4 lm_head is 214 MB; BF16
-   lm_head must remain CPU because 805 MB exceeds the weight cap).
-2. Fuse independent projections sharing an input (GDP v/k/q/b/a/z, GQA q/k/v)
-   into single matmuls by concatenating weights at load time.
-3. Preallocate per-token param/staging buffers.
+- INT4 `lm_head` is recorded in the GPU program encoder; logits are read back
+  in the same submit. BF16 `lm_head` (805 MB) keeps the CPU fallback because it
+  exceeds the GPU weight cap.
+- Projection fusion and dispatch-count reduction were measured and rejected:
+  tiny dispatches cost ~1.4–1.7 µs each, so fusion would save only a small
+  fraction of a millisecond per token.
+- Remaining opportunity: small elementwise kernels and inter-kernel barriers;
+  fusing elementwise chains into matmul epilogues is the next direction.
 
 Check that session's status before editing `crates/dory-core/src/gpu_program.rs`,
 `crates/dory-kernels/src/gpu.rs`, or weight-loading code.
@@ -116,8 +116,8 @@ Check that session's status before editing `crates/dory-core/src/gpu_program.rs`
 ## Known limitations
 
 - Prefill remains on CPU.
-- `GpuProgram::logits_last` used CPU lm_head at handover; GPU lm_head is part of
-  the active optimization above.
+- BF16 `lm_head` remains on CPU because its 805 MB size exceeds the GPU weight
+  cap; INT4 `lm_head` runs in the GPU program.
 - Attention kernel requires head_dim ≤ 128; GDP kernel requires dk·dv ≤ 2048,
   dv ≤ 32; conv width ≥ 2.
 - INT4 quantization runs at load time (~13 s); no on-disk quantized checkpoint.
