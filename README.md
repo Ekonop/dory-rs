@@ -4,6 +4,17 @@
 
 ![Rust](https://img.shields.io/badge/rust-inference%20runtime-c24914?style=flat-square) ![GPU](https://img.shields.io/badge/GPU-AMD%20%2F%20WGSL-1f2937?style=flat-square) ![Quant](https://img.shields.io/badge/quantization-INT4-0f766e?style=flat-square)
 
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.svg" />
+    <img src="docs/assets/architecture-dark.svg" width="900" alt="Pure Rust inference runtime executing INT4-quantized NVIDIA Nemotron Dory2.0 4B locally on AMD GPUs via WGSL compute shaders." />
+  </picture>
+  <br />
+  <sub>Generated from <a href="diagrams/architecture.motion"><code>diagrams/architecture.motion</code></a> using <a href="https://github.com/Ekonop/readme-motion">readme-motion</a>.</sub>
+</p>
+
 Zero-overhead, memory-safe inference runtime for **NVIDIA Nemotron-Labs Dory2.0
 4B** (`nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16`), implemented in Rust with
 numerical parity against the reference PyTorch `modeling_dory2.py`.

@@ -1,0 +1,22 @@
+diagram flow
+name architecture
+title dory-rs Inference Runtime
+desc Pure Rust inference runtime executing INT4-quantized NVIDIA Nemotron Dory2.0 4B locally on AMD GPUs via WGSL compute shaders.
+band Rust · WGSL · INT4 quantization
+accent #c24914
+speed 1.0
+
+node weights "INT4 Weights" col=0 icon=database tag="quantized model"
+  item "Nemotron Dory2.0 4B"
+  item "Compact memory layout"
+
+node runtime "dory-rs Core" col=1 icon=cpu tag="Rust runtime"
+  item "Graph scheduling"
+  item "KV cache & sampling"
+
+node gpu "AMD GPU (WGSL)" col=2 icon=bolt tag="wgpu compute"
+  item "INT4 matmul kernels"
+  item "Local token streaming"
+
+link weights runtime "stream tensors" sub="mmap / load" style=fwd tone=signal
+link runtime gpu "dispatch WGSL" sub="compute shaders" style=bi tone=media
