@@ -2,6 +2,8 @@
 
 # dory-rs
 
+![Rust](https://img.shields.io/badge/rust-inference%20runtime-c24914?style=flat-square) ![GPU](https://img.shields.io/badge/GPU-AMD%20%2F%20WGSL-1f2937?style=flat-square) ![Quant](https://img.shields.io/badge/quantization-INT4-0f766e?style=flat-square)
+
 Zero-overhead, memory-safe inference runtime for **NVIDIA Nemotron-Labs Dory2.0
 4B** (`nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16`), implemented in Rust with
 numerical parity against the reference PyTorch `modeling_dory2.py`.
